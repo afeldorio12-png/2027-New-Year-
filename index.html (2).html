@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malang & Batu Trip Planner 2026/2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.2s ease-out forwards;
+        }
+        /* Sticky Header Shrink on Scroll */
+        #main-header, #header-inner, #header-title-block, #header-summary-pill, #header-nav {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #main-header.is-scrolled #header-inner {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        #main-header.is-scrolled #header-title-block {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        #main-header.is-scrolled #header-top-row {
+            gap: 0;
+        }
+        #main-header.is-scrolled #header-summary-pill {
+            padding-top: 0.35rem;
+            padding-bottom: 0.35rem;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            border-radius: 0.85rem;
+        }
+        #main-header.is-scrolled #header-actual-total {
+            font-size: 0.95rem;
+            line-height: 1.25rem;
+        }
+        #main-header.is-scrolled #header-remaining-budget {
+            font-size: 0.85rem;
+            line-height: 1.2rem;
+        }
+        #main-header.is-scrolled .summary-label {
+            font-size: 9px;
+            line-height: 1.1;
+        }
+        #main-header.is-scrolled #header-nav {
+            margin-top: 0.45rem;
+            gap: 0.375rem;
+        }
+        #main-header.is-scrolled .tab-btn {
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 0.65rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+    <!-- Top Hero Header -->
+    <header id="main-header" class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-lg sticky top-0 z-30">
+        <div id="header-inner" class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+            <div id="header-top-row" class="flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
+                <div id="header-title-block" class="flex items-center gap-3 max-h-24">
+                    <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl shadow-inner flex-shrink-0">
+                        🏔️
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] sm:text-xs text-emerald-100 font-semibold whitespace-nowrap tracking-wide">29 Des 2026 – 3 Jan 2027</p>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">2027 Malang New Year's Holiday</h1>
+                    </div>
+                </div>
+
+                <!-- Live Summary Pill -->
+                <div id="header-summary-pill" class="flex items-center justify-between md:justify-start gap-2 sm:gap-3 bg-white/15 backdrop-blur-md px-3 sm:px-4 py-2.5 rounded-2xl border border-white/20">
+                    <div class="flex-1 min-w-0">
+                        <p class="summary-label text-[9px] sm:text-[11px] uppercase tracking-wider text-emerald-100 font-semibold truncate">Actual Spend (<span id="header-user-name">Andrew</span>)</p>
+                        <p id="header-actual-total" class="text-sm sm:text-xl font-extrabold text-amber-300 mt-0.5 whitespace-nowrap">Rp 0</p>
+                    </div>
+                    <div class="h-7 w-[1px] bg-white/20 flex-shrink-0"></div>
+                    <button type="button" onclick="openBudgetModal()" class="flex-1 text-left group cursor-pointer focus:outline-none min-w-0">
+                        <div class="flex items-center gap-1">
+                            <p class="summary-label text-[9px] sm:text-[11px] uppercase tracking-wider text-emerald-100 font-semibold group-hover:text-amber-200 transition-colors truncate">Sisa Budget Makan</p>
+                            <span class="text-emerald-200 group-hover:text-amber-300 transition-colors flex-shrink-0" title="Ubah Limit Budget">
+                                <i class="fa-solid fa-pen-to-square text-[9px] sm:text-[10px]"></i>
+                            </span>
+                        </div>
+                        <p id="header-remaining-budget" class="text-sm sm:text-base font-bold text-white group-hover:text-amber-200 transition-colors mt-0.5 whitespace-nowrap">Rp 1.000.000</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav id="header-nav" class="flex gap-2 mt-4 overflow-x-auto pb-0.5 no-scrollbar">
+                <button onclick="switchTab('actual')" id="tab-actual" class="tab-btn tab-active flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-wallet"></i> Actual Spend
+                </button>
+                <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn bg-white/15 hover:bg-white/25 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-calendar-days"></i> Itinerary
+                </button>
+                <button onclick="switchTab('budget')" id="tab-budget" class="tab-btn bg-white/15 hover:bg-white/25 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Rincian Biaya
+                </button>
+                <button onclick="switchTab('food')" id="tab-food" class="tab-btn bg-white/15 hover:bg-white/25 text-white flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-utensils"></i> Kuliner & Ngopi
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ==================== TAB 1: ACTUAL SPEND ==================== -->
+        <section id="view-actual" class="space-y-5 animate-pop">
+            <!-- Top Summary Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl"></div>
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="relative inline-block">
+                            <button type="button" onclick="toggleUserDropdown()" class="px-3 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 rounded-full text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-user text-[10px]"></i>
+                                <span id="card-user-name">Andrew</span>
+                                <i class="fa-solid fa-chevron-down text-[9px] ml-0.5"></i>
+                            </button>
+                            <div id="user-dropdown-menu" class="hidden absolute left-0 mt-1.5 w-36 bg-slate-800 border border-slate-700 rounded-2xl shadow-xl py-1 z-20 overflow-hidden">
+                                <button type="button" onclick="selectUser('Andrew')" class="user-opt-btn w-full text-left px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-600/40 flex items-center justify-between">
+                                    <span>Andrew</span>
+                                </button>
+                                <button type="button" onclick="selectUser('Firman')" class="user-opt-btn w-full text-left px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-600/40 flex items-center justify-between">
+                                    <span>Firman</span>
+                                </button>
+                                <button type="button" onclick="selectUser('Ekgi')" class="user-opt-btn w-full text-left px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-600/40 flex items-center justify-between">
+                                    <span>Ekgi</span>
+                                </button>
+                                <button type="button" onclick="selectUser('Adhi')" class="user-opt-btn w-full text-left px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-600/40 flex items-center justify-between">
+                                    <span>Adhi</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="resetActualSpend()" class="relative z-10 cursor-pointer text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1" title="Reset semua pengeluaran">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    <h2 class="text-slate-300 text-sm font-medium mt-3.5">Total Expense During Holiday</h2>
+                    <div id="actual-grand-total" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-1 tracking-tight">
+                        Rp 0
+                    </div>
+                </div>
+
+                <!-- Progress Bar vs Ceiling Price -->
+                <div class="mt-5 pt-4 border-t border-slate-700/80">
+                    <div class="flex justify-between text-xs font-semibold mb-2">
+                        <span class="text-slate-300">Budget Makan</span>
+                        <span id="budget-percentage" class="text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden p-0.5">
+                        <div id="budget-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] text-slate-400 mt-2">
+                        <span>Terpakai: <strong id="used-amount-text" class="text-white">Rp 0</strong></span>
+                        <button type="button" onclick="openBudgetModal()" class="cursor-pointer hover:text-emerald-300 transition-colors flex items-center gap-1 py-1 px-1.5 -mr-1.5 rounded-lg hover:bg-white/10">
+                            <span>Limit: <strong id="limit-amount-text" class="text-white underline decoration-dotted">Rp 1.000.000</strong></span>
+                            <i class="fa-solid fa-pen text-[9px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Expense Tables Container -->
+            <div id="daily-expenses-container" class="space-y-5 pb-16">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: ITINERARY ==================== -->
+        <section id="view-itinerary" class="hidden space-y-5 animate-pop">
+            <!-- Day Filter Pills -->
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80 flex gap-2 overflow-x-auto" id="itinerary-day-filters">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Itinerary Timeline Container -->
+            <div id="itinerary-content" class="space-y-4">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BUDGET & BIAYA ==================== -->
+        <section id="view-budget" class="hidden space-y-6 animate-pop">
+            <!-- Top Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Akomodasi & Transport</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-train"></i></span>
+                    </div>
+                    <p class="text-xl font-extrabold text-slate-800 mt-2">Rp 1.703.730</p>
+                    <p class="text-xs text-slate-500 mt-1">Per Pax (Sub: Rp 6.259.354)</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Exclude Credit Card</span>
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-money-bill-wave"></i></span>
+                    </div>
+                    <p class="text-xl font-extrabold text-emerald-600 mt-2">Rp 472.342</p>
+                    <p class="text-xs text-slate-500 mt-1">CC 3x/bln: Rp 410.463/pax</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-400">Event & Wisata</span>
+                        <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-ticket"></i></span>
+                    </div>
+                    <p class="text-xl font-extrabold text-slate-800 mt-2">Rp 95.000</p>
+                    <p class="text-xs text-slate-500 mt-1">Bromo, Tumpak Sewu, Coban</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white p-5 rounded-2xl shadow-md">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-rose-100">Total Biaya (Excl. CC)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/20 text-white flex items-center justify-center"><i class="fa-solid fa-calculator"></i></span>
+                    </div>
+                    <p id="card-total-biaya" class="text-2xl font-extrabold mt-2">Rp 1.567.342</p>
+                    <p id="card-total-biaya-desc" class="text-xs text-rose-100 mt-1">Termasuk Makan Rp 1.000.000</p>
+                </div>
+            </div>
+
+            <!-- Filter Payment Status -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-700">Filter Status:</span>
+                    <button onclick="filterBudget('ALL')" class="budget-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white">Semua</button>
+                    <button onclick="filterBudget('PAID')" class="budget-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200">Paid</button>
+                    <button onclick="filterBudget('DP')" class="budget-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-700 hover:bg-amber-200">DP</button>
+                    <button onclick="filterBudget('UNPAID')" class="budget-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200">Belum Bayar</button>
+                </div>
+                <div class="text-xs text-slate-500 font-medium">
+                    <i class="fa-solid fa-circle-info text-emerald-500 mr-1"></i> Klik status pembayaran untuk mengubah tanda lunas
+                </div>
+            </div>
+
+            <!-- Akomodasi & Transport Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-emerald-800 text-white px-4 py-3 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-extrabold text-sm">AKOMODASI DAN TRANSPORTASI</h3>
+                        <p class="text-[11px] text-emerald-200">Bekasi - Malang (Rabu, 30 Des 2026 - Minggu, 3 Des 2027)</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 bg-emerald-700 rounded-full text-[11px] font-bold">12 Item</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-[10px] uppercase font-bold border-b border-slate-200">
+                                <th class="py-2 px-3">No</th>
+                                <th class="py-2 px-3">Nama</th>
+                                <th class="py-2 px-3">Brand</th>
+                                <th class="py-2 px-3 text-right">Harga Satuan</th>
+                                <th class="py-2 px-3 text-right">Sub Total</th>
+                                <th class="py-2 px-3 text-right">Total / Pax</th>
+                                <th class="py-2 px-3 text-center">Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-transport-body" class="divide-y divide-slate-100 text-xs">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Event & Occasion Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-teal-800 text-white px-4 py-3 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-extrabold text-sm">EVENT & OCCASION</h3>
+                        <p class="text-[11px] text-teal-200">Malang & Batu</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 bg-teal-700 rounded-full text-[11px] font-bold">Total: Rp 95.000 / Pax</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-[10px] uppercase font-bold border-b border-slate-200">
+                                <th class="py-2 px-3">No</th>
+                                <th class="py-2 px-3">Nama</th>
+                                <th class="py-2 px-3">Brand / Lokasi</th>
+                                <th class="py-2 px-3 text-right">Harga Satuan</th>
+                                <th class="py-2 px-3 text-right">Total / Pax</th>
+                                <th class="py-2 px-3 text-center">Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-event-body" class="divide-y divide-slate-100 text-xs">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: KULINER & NGOPI ==================== -->
+        <section id="view-food" class="hidden space-y-8 animate-pop">
+            <!-- Where & When to Eat -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-bowl-food"></i></span>
+                            Where & When to Eat
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">12 Rekomendasi kuliner wajib di Malang & Batu</p>
+                    </div>
+                </div>
+                <div id="eat-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Where & When to Ngopi -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm"><i class="fa-solid fa-mug-hot"></i></span>
+                            Where & When to Ngopi
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">7 Spot nongkrong & ngopi estetik sesuai itinerary</p>
+                    </div>
+                </div>
+                <div id="ngopi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Action Button (Catat Pengeluaran Baru) -->
+    <button type="button" id="fab-add-spend" onclick="openAddExpenseModal()" class="fixed bottom-5 right-5 z-40 px-4 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm rounded-full shadow-xl shadow-emerald-600/30 flex items-center gap-2 transition-all active:scale-95">
+        <i class="fa-solid fa-plus text-sm"></i>
+        <span>Catat Spend</span>
+    </button>
+
+    <!-- Modal Form Catat Pengeluaran Baru -->
+    <div id="add-expense-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-plus"></i>
+                    </span>
+                    Catat Pengeluaran Baru
+                </h3>
+                <button type="button" onclick="closeAddExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="expense-form" onsubmit="addExpense(event)" class="grid grid-cols-2 gap-3">
+                <div class="col-span-1">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tanggal</label>
+                    <select id="exp-day" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="2026-12-30">Rabu, 30 Des 2026</option>
+                        <option value="2026-12-31">Kamis, 31 Des 2026</option>
+                        <option value="2027-01-01">Jumat, 1 Jan 2027</option>
+                        <option value="2027-01-02">Sabtu, 2 Jan 2027</option>
+                        <option value="2027-01-03">Minggu, 3 Jan 2027</option>
+                    </select>
+                </div>
+
+                <div class="col-span-1">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Jam</label>
+                    <input type="time" id="exp-time" value="12:00" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tempat</label>
+                    <input type="text" id="exp-place" list="places-datalist" placeholder="Contoh: Bakso Cak Man" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <datalist id="places-datalist"></datalist>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Produk / Item</label>
+                    <input type="text" id="exp-product" placeholder="Contoh: Bakso Campur + Es Teh" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Harga (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-400">Rp</span>
+                        <input type="number" id="exp-price" min="0" step="500" placeholder="35000" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="col-span-2 flex gap-2.5 mt-2">
+                    <button type="button" onclick="closeAddExpenseModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-colors">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-circle-plus"></i> Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+        <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></span>
+        <span id="toast-message">Berhasil disimpan!</span>
+    </div>
+
+    <!-- Custom Confirmation Modal (No alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4 mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-800">Yakin mau di-reset?</h3>
+            <p class="text-sm text-slate-500 mt-1">Semua catatan pengeluaran <strong id="modal-reset-user" class="text-slate-700">Andrew</strong> akan dihapus dan dikembalikan ke Rp 0.</p>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-colors cursor-pointer">Cancel</button>
+                <button type="button" onclick="confirmResetAction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl transition-colors cursor-pointer">Okay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Edit Budget Modal -->
+    <div id="budget-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-800">Atur Total Budget Makan</h3>
+            <p class="text-sm text-slate-500 mt-1">Masukkan batas maksimal pengeluaran makan selama liburan.</p>
+            <form onsubmit="saveBudgetLimit(event)" class="mt-4">
+                <div class="relative">
+                    <span class="absolute left-3.5 top-3 text-sm font-bold text-slate-400">Rp</span>
+                    <input type="number" id="input-budget-limit" min="0" step="10000" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeBudgetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-colors">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-colors">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Itinerary Day Modal -->
+    <div id="edit-itinerary-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl animate-pop max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-pen"></i>
+                        </span>
+                        Edit Itinerary
+                    </h3>
+                    <p id="edit-itin-day-title" class="text-xs font-bold text-purple-950 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeEditItineraryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="edit-itin-items-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1">
+                <!-- Rendered via JS -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" onclick="addItineraryRowInModal()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-plus"></i> Tambah Jadwal
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditItineraryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors">Batal</button>
+                    <button type="button" onclick="saveEditedItineraryDay()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-colors">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA FROM SPREADSHEET ====================
+        const EXPENSE_DAYS = [
+            { id: '2026-12-30', label: 'Rabu, 30 Desember 2026' },
+            { id: '2026-12-31', label: 'Kamis, 31 Desember 2026' },
+            { id: '2027-01-01', label: 'Jumat, 1 Januari 2027' },
+            { id: '2027-01-02', label: 'Sabtu, 2 Januari 2027' },
+            { id: '2027-01-03', label: 'Minggu, 3 Januari 2027' }
+        ];
+
+        const ITINERARY_DATA = [
+            {
+                dayId: '2026-12-30',
+                title: 'Rabu, 30 Desember 2026',
+                badge: 'Day 1 • Arrival & Kuliner',
+                items: [
+                    { time: '00:31', desc: 'Kereta Berangkat menuju Malang', place: 'Stasiun Bekasi', type: 'transport' },
+                    { time: '14:03', desc: 'Tiba di Malang & menuju Hotel', place: 'Stasiun Malang', type: 'transport' },
+                    { time: '15:00', desc: 'Makan Siang', place: 'Warung Ayam Kalasan Agung', type: 'eat' },
+                    { time: '16:30', desc: 'Jajan', place: 'Klojen Traditional Market', type: 'eat' },
+                    { time: '18:00', desc: 'Makan Malam', place: 'Bakso Kota Cak Man', type: 'eat' },
+                    { time: '19:00', desc: 'Nongkrong', place: 'Ulansa Coffee', type: 'ngopi' },
+                    { time: '20:30', desc: 'Kembali ke Hotel & Istirahat', place: 'Hotel', type: 'hotel' }
+                ]
+            },
+            {
+                dayId: '2026-12-31',
+                title: 'Kamis, 31 Desember 2026',
+                badge: 'Day 2 • Bromo & New Year Eve',
+                items: [
+                    { time: '02:30', desc: 'BANGUN', place: 'Hotel', type: 'hotel' },
+                    { time: '03:00', desc: 'Berangkat Menuju Bromo Hillside', place: 'Hotel', type: 'transport' },
+                    { time: '04:30', desc: 'Tiba di Bromo Hillside', place: 'Bromo Hillside', type: 'ngopi' },
+                    { time: '09:00', desc: 'Otw ke Coban Pelangi', place: 'Coban Pelangi', type: 'wisata' },
+                    { time: '11:00', desc: 'Otw ke Chalet Eatery Cafe (Kalau Possible)', place: 'Chalet Eatery', type: 'ngopi' },
+                    { time: '12:00', desc: 'Otw ke Orem-orem Arema', place: 'Chalet Eatery', type: 'transport' },
+                    { time: '13:00', desc: 'Makan Siang', place: 'Orem-orem Arema', type: 'eat' },
+                    { time: '14:00', desc: 'Kembali ke Hotel, Tidur', place: 'Hotel', type: 'hotel' },
+                    { time: '17:00', desc: 'Nongkrong', place: 'Gartenhaus Co', type: 'ngopi' },
+                    { time: '19:00', desc: 'Makan Malam', place: 'Tahu Telor Anis', type: 'eat' },
+                    { time: '20:00', desc: 'Otw Ronde Titoni', place: 'Ronde Titoni', type: 'eat' },
+                    { time: '21:00', desc: 'Keliling Kota Malang', place: 'Terserah mau kemana', type: 'wisata' },
+                    { time: '22:00', desc: 'Balaikota Malang', place: 'New Year Eve', type: 'wisata' }
+                ]
+            },
+            {
+                dayId: '2027-01-01',
+                title: 'Jumat, 1 Januari 2027',
+                badge: 'Day 3 • Kota Batu & Heritage',
+                items: [
+                    { time: '05:00', desc: 'BANGUN', place: 'Hotel', type: 'hotel' },
+                    { time: '05:30', desc: 'Berangkat Menuju Kota Batu', place: 'Hotel', type: 'transport' },
+                    { time: '06:00', desc: 'Tiba di Thana Nature Eatery', place: 'Thana Nature Eatery', type: 'ngopi' },
+                    { time: '08:00', desc: 'Brunch', place: 'Warung Bu Ani', type: 'eat' },
+                    { time: '09:00', desc: 'Otw ke Kota Malang', place: 'Warung Bu Ani', type: 'transport' },
+                    { time: '09:40', desc: 'Tiba di Hotel (Siap-siap Sholat Jumat)', place: 'Hotel', type: 'hotel' },
+                    { time: '11:15', desc: 'Otw Shalat Jumat', place: 'Hotel', type: 'transport' },
+                    { time: '11:36', desc: 'Shalat Jumat', place: "Masjid Jami' Al Hidayah", type: 'wisata' },
+                    { time: '12:30', desc: 'Mampir ke Djati Lounge', place: 'Djati Lounge', type: 'ngopi' },
+                    { time: '13:30', desc: 'Makan Siang', place: 'AGM Bu Iyem (Dekat Hotel)', type: 'eat' },
+                    { time: '14:00', desc: 'Kembali ke Hotel (Istirahat)', place: 'Hotel', type: 'hotel' },
+                    { time: '16:00', desc: 'Otw ke Kayutangan Heritage', place: 'Kajoetangan Heritage, Pasar Splendid, dll', type: 'wisata' },
+                    { time: '18:00', desc: 'Makan Malam', place: 'Soto Tangkar Babeh Oga', type: 'eat' },
+                    { time: '19:00', desc: 'Kembali ke Hotel (Istirahat)', place: 'Hotel', type: 'hotel' }
+                ]
+            },
+            {
+                dayId: '2027-01-02',
+                title: 'Sabtu, 2 Januari 2027',
+                badge: 'Day 4 • Tumpak Sewu & Lawang',
+                items: [
+                    { time: '03:00', desc: 'BANGUN', place: 'Hotel', type: 'hotel' },
+                    { time: '03:15', desc: 'Breakfast', place: 'Ayam Goreng Rempah Lohjinawi', type: 'eat' },
+                    { time: '03:30', desc: 'Berangkat menuju Tempat Sarapan / Tumpak Sewu', place: 'Hotel', type: 'transport' },
+                    { time: '04:00', desc: 'Otw ke Tumpak Sewu Waterfall', place: 'Ayam Goreng Rempah Lohjinawi', type: 'transport' },
+                    { time: '06:20', desc: 'Tiba di Tumpak Sewu Waterfall', place: 'Tumpak Sewu Waterfall', type: 'wisata' },
+                    { time: '09:00', desc: 'Otw ke Kota Malang', place: 'Tumpak Sewu Waterfall', type: 'transport' },
+                    { time: '11:30', desc: 'Makan Siang', place: 'Ayam Panggang Pak No', type: 'eat' },
+                    { time: '12:30', desc: 'Kembali ke Hotel (Istirahat)', place: 'Hotel', type: 'hotel' },
+                    { time: '15:00', desc: 'Otw ke Lawang', place: 'Hotel', type: 'transport' },
+                    { time: '15:30', desc: 'Tiba di Tempat Oleh-oleh Lawang', place: 'Sensa: Pusat Oleh-oleh Malang', type: 'wisata' },
+                    { time: '16:00', desc: 'Makan Tahu Petis', place: 'Depot Sari Rasa Lawang', type: 'eat' },
+                    { time: '17:00', desc: 'Otw ke Malang', place: 'Depot Sari Rasa Lawang', type: 'transport' },
+                    { time: '18:00', desc: 'Makan Malam', place: 'Warung Mundhu', type: 'eat' },
+                    { time: '19:30', desc: 'Nongkrong', place: 'The Arbanat', type: 'ngopi' },
+                    { time: '22:00', desc: 'Kembali ke Hotel (Istirahat)', place: 'Hotel', type: 'hotel' }
+                ]
+            },
+            {
+                dayId: '2027-01-03',
+                title: 'Minggu, 3 Januari 2027',
+                badge: 'Day 5 • Rawon & Pulang',
+                items: [
+                    { time: '06:00', desc: 'BANGUN & SIAP-SIAP CHECK OUT', place: 'Hotel', type: 'hotel' },
+                    { time: '07:00', desc: 'Check Out Hotel & OTW Sarapan', place: 'Hotel', type: 'transport' },
+                    { time: '07:30', desc: 'Breakfast', place: 'Rawon Rampal', type: 'eat' },
+                    { time: '08:40', desc: 'Tiba di Stasiun Malang', place: 'Stasiun Malang', type: 'transport' },
+                    { time: '09:10', desc: 'Kereta Berangkat Menuju Bekasi', place: 'Stasiun Malang', type: 'transport' },
+                    { time: '23:35', desc: 'Tiba di Stasiun Bekasi', place: 'Stasiun Bekasi', type: 'transport' }
+                ]
+            }
+        ];
+
+        const TRANSPORT_BUDGET = [
+            { no: 1, nama: 'Kereta Berangkat (Bekasi - Malang)', brand: 'Gajayana (Economy)', satuan: 360000, subtotal: 1440000, pax: 360000, status: 'PAID CC 3 MONTH', statusType: 'PAID' },
+            { no: 2, nama: 'Kereta Pulang (Malang - Bekasi)', brand: 'Matarmaja 287 (Economy)', satuan: 297000, subtotal: 1188000, pax: 297000, status: 'PAID CC 3 MONTH', statusType: 'PAID' },
+            { no: 3, nama: 'Tax Credit Card UKB (Kereta)', brand: 'UOB Credit Card', satuan: 100554, subtotal: 100554, pax: 25139, status: 'PAID CC 3 MONTH', statusType: 'PAID' },
+            { no: 4, nama: 'Hotel @2kamar @5 hari', brand: 'Reddoorz Syariah Soetta Indah 2', satuan: 1098500, subtotal: 2197000, pax: 549250, status: 'PAID CC 3 MONTH', statusType: 'PAID' },
+            { no: 5, nama: 'Sewa Motor @1 kendaraan @3 hari (+37k pickup)', brand: 'natrip.malang', satuan: 100000, subtotal: 337000, pax: 168500, status: 'DP 37k', statusType: 'DP' },
+            { no: 6, nama: 'Sewa Mobil Brio @1 kendaraan @1hari', brand: 'delapan armada', satuan: 400000, subtotal: 400000, pax: 100000, status: 'DP 100k', statusType: 'DP' },
+            { no: 7, nama: 'Grabcar Stasiun Rumah - Stasiun Bekasi', brand: 'Grab', satuan: 55700, subtotal: 55700, pax: 18567, status: 'PAID', statusType: 'PAID' },
+            { no: 8, nama: 'Grabcar Stasiun Malang - Hotel', brand: 'Grab', satuan: 49700, subtotal: 49700, pax: 12425, status: 'PAID', statusType: 'PAID' },
+            { no: 9, nama: 'Grabcar Hotel - Tempat Makan', brand: 'Grab', satuan: 51200, subtotal: 51200, pax: 12800, status: 'BELUM BAYAR', statusType: 'UNPAID' },
+            { no: 10, nama: 'Grabcar Tempat Makan - Stasiun', brand: 'Grab', satuan: 40200, subtotal: 40200, pax: 10050, status: 'BELUM BAYAR', statusType: 'UNPAID' },
+            { no: 11, nama: 'Bensin Mobil', brand: 'Pertamina', satuan: 200000, subtotal: 200000, pax: 50000, status: 'BELUM BAYAR', statusType: 'UNPAID' },
+            { no: 12, nama: 'Bensin Motor', brand: 'Pertamina', satuan: 200000, subtotal: 200000, pax: 100000, status: 'BELUM BAYAR', statusType: 'UNPAID' }
+        ];
+
+        const EVENT_BUDGET = [
+            { no: 1, nama: 'Tiket masuk Tumpak Sewu Waterfall', brand: 'Area Parkir Panorama', satuan: 20000, pax: 20000, status: 'ON THE SPOT', statusType: 'UNPAID' },
+            { no: 2, nama: 'Ojek u/ turun ke dasar Air Terjun Tumpak Sewu (opsional)', brand: 'Ojek Lokal', satuan: 10000, pax: 10000, status: 'OPSIONAL', statusType: 'UNPAID' },
+            { no: 3, nama: 'Tiket masuk Coban Pelangi', brand: 'Coban Pelangi', satuan: 15000, pax: 15000, status: 'ON THE SPOT', statusType: 'UNPAID' },
+            { no: 4, nama: 'Tiket Masuk Bromo Hillside', brand: 'Bromo Hillside', satuan: 50000, pax: 50000, status: 'ON THE SPOT', statusType: 'UNPAID' }
+        ];
+
+        const EAT_LIST = [
+            { no: 1, nama: 'Warung Ayam Kalasan Agung', open: '08.00 - 19.00', close: 'Minggu', day: 'Rabu, 30', time: '15:00' },
+            { no: 2, nama: 'Bakso Kota Cak Man', open: '10.30 - 21.00', close: '-', day: 'Rabu, 30', time: '19:00' },
+            { no: 3, nama: 'Orem-orem Arema', open: '09.30 - 15.30', close: 'Jumat', day: 'Kamis, 31', time: '13:00' },
+            { no: 4, nama: 'Tahu Telor Anis', open: '18.00 - 23.30', close: '-', day: 'Kamis, 31', time: '18:00' },
+            { no: 5, nama: 'Warung Bu Ani', open: '07.00 - 16.00', close: '-', day: 'Jumat, 1', time: '09:00' },
+            { no: 6, nama: 'Ayam Goreng Malang Bu Iyem', open: '11.00 - 22.50', close: '-', day: 'Jumat, 1', time: '13:00' },
+            { no: 7, nama: 'Soto Tangkar Babeh Oga', open: '07.00 - 21.00', close: '-', day: 'Jumat, 1', time: '18:00' },
+            { no: 8, nama: 'Ayam Goreng Rempah Lohjinawi', open: '24 Hours', close: '-', day: 'Sabtu, 2', time: '04:00' },
+            { no: 9, nama: 'Ayam Panggang Pak No', open: '10.00 - 21.00', close: '-', day: 'Sabtu, 2', time: '11:00' },
+            { no: 10, nama: 'Depot Sari Rasa Lawang', open: '07.30 - 16.20', close: '-', day: 'Sabtu, 2', time: '16:00' },
+            { no: 11, nama: 'Warung Mundu', open: '11.30 - 20.00', close: '-', day: 'Sabtu, 2', time: '18:00' },
+            { no: 12, nama: 'Rawon Rampal', open: '07.00 - 14.00', close: '-', day: 'Minggu, 3', time: '07:00' }
+        ];
+
+        const NGOPI_LIST = [
+            { no: 1, nama: 'Bromo Hillside', open: '04:00 - 17:00', close: '-', day: 'Kamis, 31', time: '04:30' },
+            { no: 2, nama: 'Chalet Bromo Restaurant & Lounge', open: '10:00 - 20:00', close: '-', day: 'Kamis, 31', time: '11:00' },
+            { no: 3, nama: 'Gartenhaus Coworking Space', open: '10:00 - 23:00', close: '-', day: 'Kamis, 31', time: '17:00' },
+            { no: 4, nama: 'Thana Nature Eatery', open: '04:30 - 09:00', close: '-', day: 'Jumat, 1', time: '06:00' },
+            { no: 5, nama: 'Djati Lounge', open: '10:00 - 22:00', close: '-', day: 'Jumat, 1', time: '12:30' },
+            { no: 6, nama: 'Ulansa Coffee', open: '07:00 - 22:00', close: '-', day: 'Jumat, 1', time: '18:00' },
+            { no: 7, nama: 'Arbanat', open: '07:30 - 21:00', close: '-', day: 'Sabtu, 2', time: '19:30' }
+        ];
+
+        // ==================== STATE MANAGEMENT ====================
+        const USERS = ['Andrew', 'Firman', 'Ekgi', 'Adhi'];
+        const DEFAULT_CEILING = 1000000;
+        let currentUser = localStorage.getItem('malang_current_user_v1') || 'Andrew';
+        if (!USERS.includes(currentUser)) currentUser = 'Andrew';
+
+        let expenses = [];
+        let foodCeiling = DEFAULT_CEILING;
+        let currentItinFilter = 'ALL';
+        let currentBudgetFilter = 'ALL';
+
+        let checkedItinerary = JSON.parse(localStorage.getItem('malang_itin_v1') || '{}');
+        let visitedPlaces = JSON.parse(localStorage.getItem('malang_places_v1') || '{}');
+        let customBudgetStatus = JSON.parse(localStorage.getItem('malang_budget_status_v1') || '{}');
+        const savedItinData = localStorage.getItem('malang_itin_data_v1');
+        if (savedItinData) {
+            try {
+                const parsedItin = JSON.parse(savedItinData);
+                if (Array.isArray(parsedItin) && parsedItin.length > 0) {
+                    ITINERARY_DATA.splice(0, ITINERARY_DATA.length, ...parsedItin);
+                }
+            } catch (err) {
+                console.error('Gagal memuat data itinerary:', err);
+            }
+        }
+        let editingDayId = null;
+        let draftDayItems = [];
+
+        function loadUserData(user) {
+            currentUser = user;
+            localStorage.setItem('malang_current_user_v1', currentUser);
+            const savedExp = localStorage.getItem(`malang_expenses_${currentUser}`);
+            expenses = savedExp ? JSON.parse(savedExp) : [];
+            const savedCeiling = localStorage.getItem(`malang_food_ceiling_${currentUser}`);
+            foodCeiling = savedCeiling !== null ? (parseInt(savedCeiling) || 0) : DEFAULT_CEILING;
+
+            document.getElementById('header-user-name').textContent = currentUser;
+            document.getElementById('card-user-name').textContent = currentUser;
+            const resetUserEl = document.getElementById('modal-reset-user');
+            if (resetUserEl) resetUserEl.textContent = currentUser;
+
+            document.querySelectorAll('.user-opt-btn').forEach(btn => {
+                const isSelected = btn.textContent.trim() === currentUser;
+                btn.className = isSelected
+                    ? 'user-opt-btn w-full text-left px-3.5 py-2 text-xs font-extrabold text-emerald-300 bg-emerald-600/30 flex items-center justify-between'
+                    : 'user-opt-btn w-full text-left px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-600/40 flex items-center justify-between';
+            });
+        }
+
+        function toggleUserDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function selectUser(user) {
+            if (!USERS.includes(user)) return;
+            loadUserData(user);
+            document.getElementById('user-dropdown-menu').classList.add('hidden');
+            renderActualSpend();
+            showToast(`Beralih ke catatan ${user}`);
+        }
+
+        document.addEventListener('click', function (e) {
+            const dropdown = document.getElementById('user-dropdown-menu');
+            if (!dropdown || dropdown.classList.contains('hidden')) return;
+            const clickedInside = e.target.closest('#user-dropdown-menu') || e.target.closest('button[onclick="toggleUserDropdown()"]');
+            if (!clickedInside) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // ==================== UTILITIES ====================
+        function formatRupiah(amount) {
+            const num = Number(amount) || 0;
+            const sign = num < 0 ? '-' : '';
+            return sign + 'Rp ' + Math.abs(num).toLocaleString('id-ID');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2400);
+        }
+
+        function switchTab(tabName) {
+            ['actual', 'itinerary', 'budget', 'food'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-white/15', 'hover:bg-white/25', 'text-white');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('bg-white/15', 'hover:bg-white/25', 'text-white');
+            activeBtn.classList.add('tab-active');
+
+            const fab = document.getElementById('fab-add-spend');
+            if (fab) {
+                fab.classList.toggle('hidden', tabName !== 'actual');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function populatePlacesDatalist() {
+            const dl = document.getElementById('places-datalist');
+            if (!dl) return;
+            const allPlaces = new Set([
+                ...EAT_LIST.map(e => e.nama),
+                ...NGOPI_LIST.map(n => n.nama),
+                'Tumpak Sewu Waterfall',
+                'Coban Pelangi',
+                'Bromo Hillside',
+                'Klojen Traditional Market',
+                'Kajoetangan Heritage',
+                'Sensa: Pusat Oleh-oleh Malang'
+            ]);
+            dl.innerHTML = Array.from(allPlaces).map(p => `<option value="${p.replace(/"/g, '&quot;')}"></option>`).join('');
+        }
+
+        function openAddExpenseModal() {
+            const modal = document.getElementById('add-expense-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('exp-place').focus(), 60);
+        }
+
+        function closeAddExpenseModal() {
+            const modal = document.getElementById('add-expense-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function addExpense(e) {
+            e.preventDefault();
+            const day = document.getElementById('exp-day').value;
+            const time = document.getElementById('exp-time').value || '12:00';
+            const place = document.getElementById('exp-place').value.trim();
+            const product = document.getElementById('exp-product').value.trim();
+            const price = parseInt(document.getElementById('exp-price').value) || 0;
+
+            if (!place || !product) return;
+
+            expenses.push({
+                id: Date.now().toString(),
+                day,
+                time,
+                place,
+                product,
+                price
+            });
+
+            document.getElementById('exp-product').value = '';
+            document.getElementById('exp-price').value = '';
+            closeAddExpenseModal();
+            saveAndRenderExpenses();
+            showToast('Pengeluaran berhasil dicatat!');
+        }
+
+        // ==================== ACTUAL SPEND LOGIC ====================
+        function saveAndRenderExpenses() {
+            localStorage.setItem(`malang_expenses_${currentUser}`, JSON.stringify(expenses));
+            renderActualSpend();
+        }
+
+        function addQuickRow(dayId) {
+            expenses.push({
+                id: Date.now().toString(),
+                day: dayId,
+                time: '12:00',
+                place: 'Tempat Baru',
+                product: 'Item Baru',
+                price: 0
+            });
+            saveAndRenderExpenses();
+        }
+
+        function updateExpenseField(id, field, value) {
+            const idx = expenses.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            if (field === 'price') {
+                expenses[idx][field] = parseInt(value) || 0;
+            } else {
+                expenses[idx][field] = value;
+            }
+            saveAndRenderExpenses();
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(item => item.id !== id);
+            saveAndRenderExpenses();
+            showToast('Item pengeluaran dihapus');
+        }
+
+        function renderActualSpend() {
+            const container = document.getElementById('daily-expenses-container');
+            let grandTotal = 0;
+
+            container.innerHTML = EXPENSE_DAYS.map(day => {
+                const dayItems = expenses.filter(e => e.day === day.id);
+                const dayTotal = dayItems.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+                grandTotal += dayTotal;
+
+                const rowsHtml = dayItems.length === 0
+                    ? `<tr><td colspan="4" class="py-3 px-3 text-center text-[11px] sm:text-xs text-slate-400 italic">Belum ada catatan pengeluaran di hari ini. Klik "+ Tambah Baris" atau tombol "+ Catat Spend" di pojok kanan bawah.</td></tr>`
+                    : dayItems.map(item => `
+                        <tr class="border-b border-slate-100 hover:bg-amber-50/40 transition-colors">
+                            <td class="py-1.5 pl-2 pr-1 sm:px-3 align-middle w-14 sm:w-24">
+                                <input type="time" value="${item.time}" onchange="updateExpenseField('${item.id}', 'time', this.value)"
+                                    class="w-full bg-slate-100/80 hover:bg-slate-200/70 focus:bg-white rounded px-1 py-0.5 text-[10px] sm:text-xs font-bold text-slate-700 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </td>
+                            <td class="py-1.5 px-1.5 sm:px-3 align-middle min-w-0">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2.5">
+                                    <input type="text" value="${item.place.replace(/"/g, '&quot;')}" onchange="updateExpenseField('${item.id}', 'place', this.value)" placeholder="Nama Tempat"
+                                        class="w-full sm:w-1/2 bg-transparent hover:bg-slate-100 focus:bg-white rounded px-1 py-0.5 text-[11px] sm:text-sm font-extrabold text-slate-800 leading-snug focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input type="text" value="${item.product.replace(/"/g, '&quot;')}" onchange="updateExpenseField('${item.id}', 'product', this.value)" placeholder="Produk / Item"
+                                        class="w-full sm:w-1/2 bg-transparent hover:bg-slate-100 focus:bg-white rounded px-1 py-0.5 text-[10px] sm:text-xs font-medium text-slate-500 sm:text-slate-700 leading-snug focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </td>
+                            <td class="py-1.5 px-1 sm:px-3 align-middle w-[92px] sm:w-36 text-right">
+                                <div class="inline-flex items-center justify-end gap-0.5 sm:gap-1 bg-slate-50 border border-slate-200/90 rounded-md px-1.5 sm:px-2 py-0.5 sm:py-1 focus-within:border-emerald-500 focus-within:bg-white">
+                                    <span class="text-[9px] sm:text-xs font-bold text-slate-400">Rp</span>
+                                    <input type="number" value="${item.price}" min="0" step="500" onchange="updateExpenseField('${item.id}', 'price', this.value)"
+                                        class="w-14 sm:w-20 text-right bg-transparent text-[11px] sm:text-sm font-extrabold text-emerald-700 focus:outline-none">
+                                </div>
+                            </td>
+                            <td class="py-1.5 pr-1.5 pl-0.5 sm:pr-2.5 align-middle text-center w-6 sm:w-8">
+                                <button type="button" onclick="deleteExpense('${item.id}')" class="w-6 h-6 sm:w-7 sm:h-7 rounded text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center mx-auto" title="Hapus">
+                                    <i class="fa-solid fa-trash-can text-[10px] sm:text-[11px]"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="bg-purple-950 text-white px-3.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <h4 class="font-extrabold text-xs sm:text-sm tracking-wide">${day.label}</h4>
+                            </div>
+                            <button type="button" onclick="addQuickRow('${day.id}')" class="px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Tambah Baris
+                            </button>
+                        </div>
+
+                        <div class="w-full">
+                            <table class="w-full table-fixed text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-amber-300 text-slate-900 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider">
+                                        <th class="py-1.5 pl-2 pr-1 sm:px-3 w-14 sm:w-24 text-center">Jam</th>
+                                        <th class="py-1.5 px-1.5 sm:px-3">Tempat & Produk</th>
+                                        <th class="py-1.5 px-1 sm:px-3 text-right w-[92px] sm:w-36">Harga</th>
+                                        <th class="py-1.5 pr-1.5 pl-0.5 sm:pr-2.5 w-6 sm:w-8"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="bg-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm">
+                                        <td colspan="2" class="py-1.5 px-3 sm:px-4 uppercase tracking-wide text-[10px] sm:text-xs">Total Expense of the Day</td>
+                                        <td colspan="2" class="py-1.5 px-2.5 sm:px-4 text-right text-xs sm:text-base whitespace-nowrap">${formatRupiah(dayTotal)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('actual-grand-total').textContent = formatRupiah(grandTotal);
+            document.getElementById('header-actual-total').textContent = formatRupiah(grandTotal);
+            document.getElementById('used-amount-text').textContent = formatRupiah(grandTotal);
+            document.getElementById('limit-amount-text').textContent = formatRupiah(foodCeiling);
+
+            const remaining = foodCeiling - grandTotal;
+            const remEl = document.getElementById('header-remaining-budget');
+            remEl.textContent = formatRupiah(remaining);
+            remEl.className = remaining < 0
+                ? 'text-sm sm:text-base font-extrabold text-rose-300 group-hover:text-rose-200 transition-colors mt-0.5 whitespace-nowrap'
+                : 'text-sm sm:text-base font-bold text-white group-hover:text-amber-200 transition-colors mt-0.5 whitespace-nowrap';
+
+            const pct = foodCeiling > 0 ? Math.min(Math.round((grandTotal / foodCeiling) * 100), 100) : (grandTotal > 0 ? 100 : 0);
+            const rawPct = foodCeiling > 0 ? Math.round((grandTotal / foodCeiling) * 100) : (grandTotal > 0 ? 100 : 0);
+            document.getElementById('budget-percentage').textContent = `${rawPct}%`;
+            const bar = document.getElementById('budget-progress-bar');
+            bar.style.width = `${pct}%`;
+            if (grandTotal > foodCeiling) {
+                bar.className = 'bg-gradient-to-r from-rose-500 to-red-400 h-full rounded-full transition-all duration-500';
+                document.getElementById('budget-percentage').className = 'text-rose-400 font-bold';
+            } else {
+                bar.className = 'bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500';
+                document.getElementById('budget-percentage').className = 'text-emerald-400';
+            }
+
+            const totalBiayaEl = document.getElementById('card-total-biaya');
+            const totalBiayaDescEl = document.getElementById('card-total-biaya-desc');
+            if (totalBiayaEl) totalBiayaEl.textContent = formatRupiah(472342 + 95000 + foodCeiling);
+            if (totalBiayaDescEl) totalBiayaDescEl.textContent = `Termasuk Makan ${formatRupiah(foodCeiling)}`;
+        }
+
+        function openBudgetModal() {
+            const modal = document.getElementById('budget-modal');
+            document.getElementById('input-budget-limit').value = foodCeiling;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('input-budget-limit').focus(), 50);
+        }
+
+        function closeBudgetModal() {
+            const modal = document.getElementById('budget-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveBudgetLimit(e) {
+            e.preventDefault();
+            const val = parseInt(document.getElementById('input-budget-limit').value);
+            if (!isNaN(val) && val >= 0) {
+                foodCeiling = val;
+                localStorage.setItem(`malang_food_ceiling_${currentUser}`, foodCeiling);
+                renderActualSpend();
+                closeBudgetModal();
+                showToast(`Limit budget ${currentUser} diubah ke ${formatRupiah(foodCeiling)}`);
+            }
+        }
+
+        function resetActualSpend() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAction() {
+            expenses = [];
+            saveAndRenderExpenses();
+            closeConfirmModal();
+            showToast('Semua catatan pengeluaran berhasil di-reset');
+        }
+
+        function jumpToSpend(dayId, time, place) {
+            switchTab('actual');
+            const validDay = EXPENSE_DAYS.some(d => d.id === dayId) ? dayId : '2026-12-30';
+            document.getElementById('exp-day').value = validDay;
+            document.getElementById('exp-time').value = time;
+            document.getElementById('exp-place').value = place;
+            openAddExpenseModal();
+            setTimeout(() => document.getElementById('exp-product').focus(), 80);
+        }
+
+        // ==================== ITINERARY LOGIC ====================
+        function renderItinerary() {
+            const filterContainer = document.getElementById('itinerary-day-filters');
+            const filters = [
+                { id: 'ALL', label: 'Semua Hari' },
+                ...ITINERARY_DATA.map(d => ({ id: d.dayId, label: d.title.split(',')[0] + ', ' + d.title.split(' ')[1] + ' ' + d.title.split(' ')[2].slice(0, 3) }))
+            ];
+
+            filterContainer.innerHTML = filters.map(f => `
+                <button type="button" onclick="setItinFilter('${f.id}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${currentItinFilter === f.id ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${f.label}
+                </button>
+            `).join('');
+
+            const content = document.getElementById('itinerary-content');
+            const filteredDays = currentItinFilter === 'ALL'
+                ? ITINERARY_DATA
+                : ITINERARY_DATA.filter(d => d.dayId === currentItinFilter);
+
+            const typeStyles = {
+                eat: { icon: '🍜', bg: 'bg-amber-50 border-amber-200 text-amber-800' },
+                ngopi: { icon: '☕', bg: 'bg-orange-50 border-orange-200 text-orange-800' },
+                wisata: { icon: '📸', bg: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+                transport: { icon: '🚆', bg: 'bg-blue-50 border-blue-200 text-blue-800' },
+                hotel: { icon: '🏨', bg: 'bg-slate-100 border-slate-200 text-slate-700' }
+            };
+
+            content.innerHTML = filteredDays.map(day => {
+                const itemsHtml = day.items.map((item, idx) => {
+                    const key = `${day.dayId}_${idx}`;
+                    const isDone = !!checkedItinerary[key];
+                    const st = typeStyles[item.type] || typeStyles.wisata;
+                    const canSpend = ['eat', 'ngopi', 'wisata'].includes(item.type);
+
+                    return `
+                        <div class="flex items-center justify-between gap-2.5 py-2 px-3 rounded-xl border transition-all ${isDone ? 'bg-slate-50/80 border-slate-200/70 opacity-60' : 'bg-white border-slate-200/80 hover:border-emerald-300'}">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <button type="button" onclick="toggleItinItem('${key}')" class="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-emerald-500'}">
+                                    ${isDone ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                </button>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 font-extrabold text-[11px] tracking-wide flex-shrink-0">
+                                    ${item.time}
+                                </span>
+                                <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate ${isDone ? 'line-through text-slate-400' : ''}">${item.desc}</p>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate">
+                                        <span class="hidden sm:inline text-slate-300">•</span>
+                                        <i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i> ${item.place}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.bg}">
+                                    ${st.icon}
+                                </span>
+                                ${canSpend ? `
+                                    <button type="button" onclick="jumpToSpend('${day.dayId}', '${item.time}', '${item.place.replace(/'/g, "\\'")}')"
+                                        class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1" title="Catat Pengeluaran">
+                                        <i class="fa-solid fa-wallet text-[10px]"></i> <span class="hidden sm:inline">Spend</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+                            <div class="space-y-1 min-w-0">
+                                <h3 class="text-sm sm:text-base font-extrabold text-purple-950">${day.title}</h3>
+                                <span class="inline-block px-2.5 py-0.5 bg-amber-300 text-slate-900 rounded-full text-[11px] font-extrabold text-left">${day.badge}</span>
+                            </div>
+                            <button type="button" onclick="openEditItineraryModal('${day.dayId}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center transition-colors flex-shrink-0" title="Edit Itinerary">
+                                <i class="fa-solid fa-pen text-[11px]"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEditItineraryModal(dayId) {
+            const dayObj = ITINERARY_DATA.find(d => d.dayId === dayId);
+            if (!dayObj) return;
+            editingDayId = dayId;
+            draftDayItems = dayObj.items.map(it => ({ ...it }));
+            document.getElementById('edit-itin-day-title').textContent = dayObj.title;
+            renderEditItineraryRows();
+            const modal = document.getElementById('edit-itinerary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditItineraryModal() {
+            const modal = document.getElementById('edit-itinerary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingDayId = null;
+            draftDayItems = [];
+        }
+
+        function renderEditItineraryRows() {
+            const listEl = document.getElementById('edit-itin-items-list');
+            if (!listEl) return;
+            if (draftDayItems.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-xs text-slate-400 italic py-4">Belum ada jadwal. Klik "+ Tambah Jadwal" di bawah.</p>`;
+                return;
+            }
+            listEl.innerHTML = draftDayItems.map((it, i) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <input type="time" value="${it.time || '12:00'}" onchange="updateDraftItin(${i}, 'time', this.value)"
+                            class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800">
+                        <select onchange="updateDraftItin(${i}, 'type', this.value)"
+                            class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700">
+                            <option value="eat" ${it.type === 'eat' ? 'selected' : ''}>🍜 Makan</option>
+                            <option value="ngopi" ${it.type === 'ngopi' ? 'selected' : ''}>☕ Ngopi</option>
+                            <option value="wisata" ${it.type === 'wisata' ? 'selected' : ''}>📸 Wisata</option>
+                            <option value="transport" ${it.type === 'transport' ? 'selected' : ''}>🚆 Transport</option>
+                            <option value="hotel" ${it.type === 'hotel' ? 'selected' : ''}>🏨 Hotel</option>
+                        </select>
+                        <button type="button" onclick="removeDraftItin(${i})" class="ml-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors" title="Hapus">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" value="${(it.desc || '').replace(/"/g, '&quot;')}" placeholder="Keterangan" onchange="updateDraftItin(${i}, 'desc', this.value)"
+                            class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800">
+                        <input type="text" value="${(it.place || '').replace(/"/g, '&quot;')}" placeholder="Tempat" onchange="updateDraftItin(${i}, 'place', this.value)"
+                            class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDraftItin(index, field, val) {
+            if (!draftDayItems[index]) return;
+            draftDayItems[index][field] = val;
+        }
+
+        function addItineraryRowInModal() {
+            draftDayItems.push({ time: '12:00', desc: 'Aktivitas Baru', place: 'Malang', type: 'wisata' });
+            renderEditItineraryRows();
+        }
+
+        function removeDraftItin(index) {
+            draftDayItems.splice(index, 1);
+            renderEditItineraryRows();
+        }
+
+        function saveEditedItineraryDay() {
+            if (!editingDayId) return;
+            const dayIdx = ITINERARY_DATA.findIndex(d => d.dayId === editingDayId);
+            if (dayIdx === -1) return;
+            const cleanedItems = draftDayItems
+                .filter(it => (it.desc || '').trim() !== '' || (it.place || '').trim() !== '')
+                .map(it => ({
+                    time: it.time || '12:00',
+                    desc: (it.desc || '').trim() || 'Aktivitas',
+                    place: (it.place || '').trim() || '-',
+                    type: it.type || 'wisata'
+                }));
+            cleanedItems.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+            ITINERARY_DATA[dayIdx].items = cleanedItems;
+            localStorage.setItem('malang_itin_data_v1', JSON.stringify(ITINERARY_DATA));
+            closeEditItineraryModal();
+            renderItinerary();
+            showToast('Itinerary berhasil diperbarui & diurutkan sesuai jam!');
+        }
+
+        function setItinFilter(dayId) {
+            currentItinFilter = dayId;
+            renderItinerary();
+        }
+
+        function toggleItinItem(key) {
+            checkedItinerary[key] = !checkedItinerary[key];
+            localStorage.setItem('malang_itin_v1', JSON.stringify(checkedItinerary));
+            renderItinerary();
+        }
+
+        // ==================== BUDGET & BIAYA LOGIC ====================
+        function renderBudgetTables() {
+            const transportBody = document.getElementById('budget-transport-body');
+            const filteredTransport = currentBudgetFilter === 'ALL'
+                ? TRANSPORT_BUDGET
+                : TRANSPORT_BUDGET.filter(item => getEffectiveStatusType(item) === currentBudgetFilter);
+
+            transportBody.innerHTML = filteredTransport.map(item => {
+                const effType = getEffectiveStatusType(item);
+                const effLabel = customBudgetStatus[`t_${item.no}`]?.label || item.status;
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-1.5 px-3 font-bold text-slate-400 text-[11px]">${item.no}</td>
+                        <td class="py-1.5 px-3 font-bold text-slate-800 text-xs">${item.nama}</td>
+                        <td class="py-1.5 px-3 text-slate-500 text-[11px]">${item.brand}</td>
+                        <td class="py-1.5 px-3 text-right font-medium text-slate-600 text-xs whitespace-nowrap">${formatRupiah(item.satuan)}</td>
+                        <td class="py-1.5 px-3 text-right font-semibold text-slate-700 text-xs whitespace-nowrap">${formatRupiah(item.subtotal)}</td>
+                        <td class="py-1.5 px-3 text-right font-extrabold text-slate-900 text-xs whitespace-nowrap">${formatRupiah(item.pax)}</td>
+                        <td class="py-1.5 px-3 text-center">
+                            <button type="button" onclick="cycleBudgetStatus('t_${item.no}', '${effType}')" class="${getStatusBadgeClass(effType)} px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-transform active:scale-95">
+                                ${effLabel}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const eventBody = document.getElementById('budget-event-body');
+            const filteredEvents = currentBudgetFilter === 'ALL'
+                ? EVENT_BUDGET
+                : EVENT_BUDGET.filter(item => getEffectiveStatusType(item, 'e') === currentBudgetFilter);
+
+            eventBody.innerHTML = filteredEvents.map(item => {
+                const effType = getEffectiveStatusType(item, 'e');
+                const effLabel = customBudgetStatus[`e_${item.no}`]?.label || item.status;
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-1.5 px-3 font-bold text-slate-400 text-[11px]">${item.no}</td>
+                        <td class="py-1.5 px-3 font-bold text-slate-800 text-xs">${item.nama}</td>
+                        <td class="py-1.5 px-3 text-slate-500 text-[11px]">${item.brand}</td>
+                        <td class="py-1.5 px-3 text-right font-medium text-slate-600 text-xs whitespace-nowrap">${formatRupiah(item.satuan)}</td>
+                        <td class="py-1.5 px-3 text-right font-extrabold text-slate-900 text-xs whitespace-nowrap">${formatRupiah(item.pax)}</td>
+                        <td class="py-1.5 px-3 text-center">
+                            <button type="button" onclick="cycleBudgetStatus('e_${item.no}', '${effType}')" class="${getStatusBadgeClass(effType)} px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-transform active:scale-95">
+                                ${effLabel}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getEffectiveStatusType(item, prefix = 't') {
+            return customBudgetStatus[`${prefix}_${item.no}`]?.type || item.statusType;
+        }
+
+        function getStatusBadgeClass(type) {
+            if (type === 'PAID') return 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/20';
+            if (type === 'DP') return 'bg-amber-400 text-slate-900 shadow-sm shadow-amber-400/20';
+            return 'bg-rose-500 text-white shadow-sm shadow-rose-500/20';
+        }
+
+        function cycleBudgetStatus(key, currentType) {
+            const nextMap = {
+                'UNPAID': { type: 'DP', label: 'DP PAID' },
+                'DP': { type: 'PAID', label: 'PAID LUNAS' },
+                'PAID': { type: 'UNPAID', label: 'BELUM BAYAR' }
+            };
+            customBudgetStatus[key] = nextMap[currentType] || nextMap['UNPAID'];
+            localStorage.setItem('malang_budget_status_v1', JSON.stringify(customBudgetStatus));
+            renderBudgetTables();
+            showToast(`Status diubah menjadi ${customBudgetStatus[key].label}`);
+        }
+
+        function filterBudget(status) {
+            currentBudgetFilter = status;
+            renderBudgetTables();
+        }
+
+        // ==================== KULINER & NGOPI LOGIC ====================
+        function renderFoodAndNgopi() {
+            const eatGrid = document.getElementById('eat-cards-grid');
+            eatGrid.innerHTML = EAT_LIST.map(item => createPlaceCard(item, 'eat')).join('');
+
+            const ngopiGrid = document.getElementById('ngopi-cards-grid');
+            ngopiGrid.innerHTML = NGOPI_LIST.map(item => createPlaceCard(item, 'ngopi')).join('');
+        }
+
+        function createPlaceCard(item, category) {
+            const key = `${category}_${item.no}`;
+            const isVisited = !!visitedPlaces[key];
+            const dayMap = {
+                'Rabu, 30': '2026-12-30',
+                'Kamis, 31': '2026-12-31',
+                'Jumat, 1': '2027-01-01',
+                'Sabtu, 2': '2027-01-02',
+                'Minggu, 3': '2027-01-03'
+            };
+            const mappedDay = dayMap[item.day] || '2026-12-30';
+
+            return `
+                <div class="card-hover bg-white rounded-2xl p-5 border ${isVisited ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${category === 'eat' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                #${item.no} • ${item.day} (${item.time})
+                            </span>
+                            <button type="button" onclick="toggleVisited('${key}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${isVisited ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-emerald-400'}">
+                                ${isVisited ? '<i class="fa-solid fa-check mr-1"></i>Visited' : 'Acc / Visit'}
+                            </button>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-800 mt-3 ${isVisited ? 'line-through text-slate-400' : ''}">${item.nama}</h4>
+                        <div class="mt-2.5 space-y-1 text-xs text-slate-500">
+                            <p class="flex items-center gap-2">
+                                <i class="fa-regular fa-clock text-emerald-600 w-4"></i>
+                                <span>Buka: <strong class="text-slate-700">${item.open}</strong></span>
+                            </p>
+                            <p class="flex items-center gap-2">
+                                <i class="fa-regular fa-calendar-xmark text-rose-500 w-4"></i>
+                                <span>Tutup: <strong class="text-slate-700">${item.close === '-' ? 'Buka Setiap Hari' : item.close}</strong></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="jumpToSpend('${mappedDay}', '${item.time}', '${item.nama.replace(/'/g, "\\'")}')"
+                        class="w-full py-2 px-3 bg-slate-900 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-receipt"></i> Catat Pengeluaran di Sini
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleVisited(key) {
+            visitedPlaces[key] = !visitedPlaces[key];
+            localStorage.setItem('malang_places_v1', JSON.stringify(visitedPlaces));
+            renderFoodAndNgopi();
+        }
+
+        // ==================== SCROLL HEADER SHRINK ====================
+        function handleHeaderScroll() {
+            const header = document.getElementById('main-header');
+            if (!header) return;
+            if (window.scrollY > 40) {
+                header.classList.add('is-scrolled');
+            } else if (window.scrollY < 15) {
+                header.classList.remove('is-scrolled');
+            }
+        }
+
+        window.addEventListener('scroll', handleHeaderScroll, { passive: true });
+
+        // ==================== INITIALIZATION ====================
+        window.onload = function () {
+            loadUserData(currentUser);
+            populatePlacesDatalist();
+            renderActualSpend();
+            renderItinerary();
+            renderBudgetTables();
+            renderFoodAndNgopi();
+            handleHeaderScroll();
+        };
+    </script>
+</body>
+</html>
